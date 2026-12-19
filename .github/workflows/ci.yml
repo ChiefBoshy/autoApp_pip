@@ -1,0 +1,36 @@
+
+# En este workflow se ejecutan las pruebas (CI) andes del deploy (CD)
+#  compila el codigo corre los tests para confirmar que no rompera nada
+
+
+# nombre del archivo
+name: CI
+
+# define cuando arranca el workflow, al abrir/actualizar un PR
+# hacia main o al hacer push a cualquier rama que no sea main
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["**","!main"]
+
+
+# crea un job llamado test en una maquina virtual linux sin github
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+        # desacarga el repositorio dentro de esa maquina virtual
+      - uses: actions/checkout@v4
+        #  instala java 21 termurin y guarda en cache las librearias de maven
+        #  para que las proximas corridas sean mas rapidas
+      - uses: actions/setup-java@v4 
+        with:
+          dsitribution: termurin
+          java-version: "21"
+          cache: maven
+
+        # ejecuta el wrapper de maven en modo no interactivo -B para compilar
+        #  y correr pruebas. Si falla aqui el workflow termina en rojo y no pasa a despliegue
+      - run: ./mvnw -B verify

@@ -1,0 +1,33 @@
+# Deploy sube la version del codigo compilado a AWS
+
+name: Deploy
+
+# Se dispara en cuanto ahces push a main o cuando lo lanzas a mano
+# desde la interfaz workflow_dispatch
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+
+# Permite pedir un token OIDC temporal a github para hablar con aws
+# sin guardar AWS_ACCESS_KEY_ID ni AWS_SECRETS_ACCESS_KEY
+# contents read solo deja leer el codigo del repo
+permissions:
+  id-token: write
+  contents: read
+
+
+# levanta el runner y baja el codigo de main
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Intercambia el token OIDC por credenciales temporales de AWS asumiendo ese rol IAM en
+      # us-east-1
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-arn: arn:aws:iam::123456789012:role/github-actions-deploy
+          aws-region: us-east-1
