@@ -27,7 +27,7 @@ jobs:
         #  para que las proximas corridas sean mas rapidas
       - uses: actions/setup-java@v4 
         with:
-          dsitribution: termurin
+          dsitribution: temurin
           java-version: "21"
           cache: maven
 
