@@ -12,7 +12,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: ["**","!main"]
+    branches: ["prueba/ci-cd","!main"]
 
 
 # crea un job llamado test en una maquina virtual linux sin github
@@ -25,10 +25,10 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_DB:
-          POSTGRES_USER:
-          POSGTRSSS_PASSWORD:
-        port:
+          POSTGRES_DB: aa
+          POSTGRES_USER: postgres
+          POSGTRSSS_PASSWORD: postgres
+        ports:
           - 5432:5432
         options: >-
           --health-cmd "pg_isready -U postgress -d aa"
