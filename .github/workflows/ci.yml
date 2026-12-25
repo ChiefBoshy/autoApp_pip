@@ -1,55 +1,45 @@
-
-# En este workflow se ejecutan las pruebas (CI) andes del deploy (CD)
-#  compila el codigo corre los tests para confirmar que no rompera nada
-
-
-# nombre del archivo
 name: CI
 
-# define cuando arranca el workflow, al abrir/actualizar un PR
-# hacia main o al hacer push a cualquier rama que no sea main
 on:
   pull_request:
     branches: [main]
   push:
-    branches: ["prueba/ci-cd","!main"]
+    branches: ["prueba/ci-cd", "!main"]
 
-
-# crea un job llamado test en una maquina virtual linux sin github
 jobs:
   test:
     runs-on: ubuntu-latest
 
-    # Configurar postgresql
+    # CAMBIO: Variables exclusivas del contenedor PostgreSQL
     services:
       postgres:
         image: postgres:16
         env:
-          SPRING_DATASORUCE_URL: jdbc:postgresql://localhost:5432/aa
           POSTGRES_DB: aa
           POSTGRES_USER: postgres
-          POSGTRSSS_PASSWORD: postgres
-          SPRING_JPA_HIBERNATE_DLL_AUTO: update
-
+          POSTGRES_PASSWORD: postgres 
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgress -d aa"
+          --health-cmd "pg_isready -U postgres -d aa"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
+    # CAMBIO: Variables que utilizará Spring Boot
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/aa
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
     steps:
-        # desacarga el repositorio dentro de esa maquina virtual
       - uses: actions/checkout@v4
-        #  instala java 21 termurin y guarda en cache las librearias de maven
-        #  para que las proximas corridas sean mas rapidas
-      - uses: actions/setup-java@v4 
+
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "25"
           cache: maven
 
-        # ejecuta el wrapper de maven en modo no interactivo -B para compilar
-        #  y correr pruebas. Si falla aqui el workflow termina en rojo y no pasa a despliegue
       - run: ./mvnw -B verify
